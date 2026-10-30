@@ -7,7 +7,15 @@ const CONTACT = {
 };
 const SOCIALS = {
     whatsapp: CONTACT.whatsappUrl,
-    instagram: "#",
-    tiktok: "#"
+    youtube: "https://youtube.com/@aloayekelobo?si=ldl4GkSGyPZMQmZn",
+    pinterest: "https://pin.it/73jl5b1GA",
+    x: "https://x.com/akelobo1234?s=11",
+    instagram: "https://www.instagram.com/aloayekel?dlrf=MTFwYjI1eHpnNmxzZQ%3D%3D&utm_source=qr",
+    tiktok: "https://www.tiktok.com/@aloayekel?_r=1&_t=ZS-9AzgJBqiKQv"
 };
-document.querySelectorAll("[data-social]").forEach((a) => (a.href = SOCIALS[a.dataset.social] || "#"));
+const BOOTSTRAP_SOCIAL_ICONS = { whatsapp: "bi-whatsapp", instagram: "bi-instagram", tiktok: "bi-tiktok", x: "bi-twitter-x", linkedin: "bi-linkedin", youtube: "bi-youtube", pinterest: "bi-pinterest" };
+document.querySelectorAll("[data-social]").forEach((a) => {
+    a.href = SOCIALS[a.dataset.social] || "#";
+    const icon = BOOTSTRAP_SOCIAL_ICONS[a.dataset.social];
+    if (icon) a.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i>`;
+});

@@ -451,6 +451,13 @@ body.loading .hero__line>span {
 .foot__social a:hover {
     color: var(--yel)
 }
+.foot__social .bi,
+.modal__social .bi,
+.social .bi {
+    display: block;
+    font-size: 20px;
+    line-height: 1;
+}
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
@@ -1250,6 +1257,7 @@ body.loading .hero__line>span {
     gap: 18px;
     min-height: 320px
 }
+.projects__state { grid-column: 1 / -1; color: var(--muted); padding: 24px 0; }
 
 .project {
     aspect-ratio: 4/5;
@@ -1478,6 +1486,12 @@ body.modal-open {
 .modal--booking .modal__form input, .modal--booking .modal__form textarea { width: 100%; min-height: 46px; padding: 12px 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 9px; background: rgba(0,0,0,.28); color: var(--wht); font: inherit; }
 .modal--booking .modal__form textarea { min-height: 100px; resize: vertical; }
 .booking__work span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.modal__social { display: flex; gap: 12px; }
+.modal__social .social { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 10px; padding: 0; font-size: 0; }
+.modal__social .social--wa { background: #25D366; color: #fff; }
+.modal__social .social--ig { background: linear-gradient(135deg,#feda75,#d62976 52%,#4f5bd5); color: #fff; }
+.modal__social .social--tt { background: #000; color: #fff; }
+.modal__social .social:focus-visible { outline: 3px solid var(--yel); outline-offset: 3px; }
 
 .booking__work {
     margin-top: 22px;

@@ -20,15 +20,12 @@ async function getImage(item) {
     if (item.external_url) return item.external_url;
     if (!item.storage_path) return "";
 
-    const { data, error } = await supabase.storage
-        .from(BUCKET)
-        .createSignedUrl(item.storage_path, 3600);
-
+    if (/^https?:\/\//i.test(item.storage_path)) return item.storage_path;
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(item.storage_path, 3600);
     if (error) {
         console.error("C2C8: Could not load image:", error.message);
         return "";
     }
-
     return data?.signedUrl || "";
 }
 
@@ -155,6 +152,10 @@ async function renderProjects(items) {
     if (!grid) return;
 
     const projects = items.filter((item) => item.show_in_portfolio && !item.show_in_library);
+    if (!projects.length) {
+        grid.innerHTML = '<p class="projects__state">Published projects will appear here soon.</p>';
+        return;
+    }
 
     const cards = await Promise.all(
         projects.map(async (item) => {
@@ -185,6 +186,20 @@ async function renderProjects(items) {
     );
 
     grid.innerHTML = cards.join("");
+    const filters = document.querySelector("#filters");
+    if (filters && !filters.dataset.bound) {
+        filters.dataset.bound = "true";
+        filters.addEventListener("click", (event) => {
+            const button = event.target.closest(".chip");
+            if (!button) return;
+            filters.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip === button)));
+            const filter = button.dataset.f;
+            grid.querySelectorAll(".project").forEach((card) => {
+                const category = card.querySelector(".project__cat")?.textContent.toLowerCase() || "";
+                card.hidden = filter !== "all" && !category.includes(filter === "motion" ? "motion" : filter);
+            });
+        });
+    }
 }
 
 /* =========================================

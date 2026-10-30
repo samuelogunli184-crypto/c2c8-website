@@ -65,6 +65,7 @@ document.querySelectorAll(".nav__logo img").forEach((img) => {
 /* ---------- hero typewriter ---------- */
 (function () {
     const el = $("#typewriter");
+    if (!el) return;
     const lines = [
         "God Gave Skill, We Give Meaning.",
         "Raising Others As We Rise Infinitely.",
@@ -102,6 +103,7 @@ document.querySelectorAll(".nav__logo img").forEach((img) => {
 (function () {
     const cv = $("#wave"),
         hero = $("#hero");
+    if (!cv || !hero) return;
     const ctx = cv.getContext("2d");
     let W,
         H,
@@ -275,40 +277,7 @@ document.querySelectorAll(".nav__logo img").forEach((img) => {
     });
 })();
 
-/* ---------- projects: filterable list of finished work ----------
-   Replace this list with the real projects: title, category, and the image path ("" shows a placeholder). */
-const CATS = { photography: "Photography", videography: "Videography", motion: "Motion Graphics", branding: "Branding" };
-const PROJECTS = [
-    { t: "Project title", c: "photography", src: "assets/work/Photography.png" },
-    { t: "Project title", c: "videography", src: "assets/work/Videography.png" },
-    { t: "Project title", c: "motion", src: "assets/work/MotionGraphics.png" },
-    { t: "Project title", c: "branding", src: "assets/work/Branding.png" },
-    { t: "Project title", c: "photography", src: "" },
-    { t: "Project title", c: "videography", src: "" },
-    { t: "Project title", c: "motion", src: "" },
-    { t: "Project title", c: "branding", src: "" },
-];
-(function () {
-    const grid = $("#projectGrid"),
-        filters = $("#filters");
-    if (!grid) return;
-    const render = (f) => {
-        grid.innerHTML = PROJECTS.filter((p) => f === "all" || p.c === f)
-            .map(
-                (p, i) => `<article class="project" style="--i:${i}">
-            ${p.src ? `<img src="${p.src}" alt="" loading="lazy" onerror="this.remove()">` : `<div class="project__ph">${CATS[p.c]}</div>`}
-            <div class="project__info"><h3 class="project__name">${p.t}</h3><p class="project__cat">${CATS[p.c]}</p></div></article>`,
-            )
-            .join("");
-    };
-    filters.addEventListener("click", (e) => {
-        const b = e.target.closest(".chip");
-        if (!b) return;
-        filters.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
-        render(b.dataset.f);
-    });
-    render("all");
-})();
+/* ---------- project rendering is handled by c2c8-dynamic-content.js ---------- */
 
 /* ---------- modals: start a project (contact) and the brand story ----------
    The email, phone and social links live in config.js. The form opens the visitor's email app with the message filled in. */
