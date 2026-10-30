@@ -36,6 +36,18 @@ burger.addEventListener("click", () => {
     const open = menu.classList.toggle("is-open");
     burger.setAttribute("aria-expanded", open);
 });
+document.addEventListener("click", (e) => {
+    if (!menu.classList.contains("is-open") || menu.contains(e.target) || burger.contains(e.target)) return;
+    menu.classList.remove("is-open");
+    burger.setAttribute("aria-expanded", "false");
+});
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.classList.contains("is-open")) {
+        menu.classList.remove("is-open");
+        burger.setAttribute("aria-expanded", "false");
+        burger.focus();
+    }
+});
 menu.addEventListener("click", (e) => {
     if (e.target.tagName === "A") {
         menu.classList.remove("is-open");

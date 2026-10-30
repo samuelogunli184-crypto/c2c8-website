@@ -29,18 +29,15 @@
           Create.<br>Publish.<br><span style="color:rgba(255,255,255,.55)">Repeat.</span></h2>
       </div>
     </section>
-    <section style="display:flex;align-items:center;justify-content:center;padding:40px 24px">
-      <form id="form" novalidate style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:22px">
+    <section class="login-panel">
+      <form id="form" class="login-form" novalidate>
         <img class="lgm" src="../assets/logo.png" alt="Chosen 2 Create" style="height:44px;width:auto">
         <div>
           <p class="eb">Owner access</p>
-          <h1 class="h1" style="font-size:40px">Welcome back.</h1>
+          <h1 class="h1">Welcome back.</h1>
         </div>
-        <label for="em"
-          style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;color:#d6d6dc">Email<input
-            id="em" type="email" class="fi" autocomplete="username" required></label>
-        <label for="pw"
-          style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;color:#d6d6dc">Password
+        <label for="em">Email<input id="em" type="email" class="fi" autocomplete="username" required placeholder="you@example.com"></label>
+        <label for="pw">Password
           <span style="position:relative;display:block"><input id="pw" type="password" class="fi"
               autocomplete="current-password" required style="padding-right:56px">
             <button type="button" id="eye" class="ib" aria-label="Show password" aria-pressed="false"
@@ -51,12 +48,12 @@
                 <circle cx="12" cy="12" r="3" />
               </svg></button></span></label>
         <p id="msg" class="msg" role="status" aria-live="polite"></p>
-        <button type="submit" id="go" class="bt r" style="min-height:54px;font-size:17px"><svg width="20" height="20"
+        <a href="#forgot-password" id="forgotLink">Forgot Password?</a>
+        <button type="submit" id="go" class="bt r login-submit"><svg width="20" height="20"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
           </svg><span>Sign in</span></button>
-        <a href="#forgot-password" id="forgotLink" style="align-self:flex-start;color:#fffc00;font-size:14px;text-decoration:underline;text-underline-offset:4px">Forgot Password?</a>
         <div id="forgotPanel" hidden style="display:flex;flex-direction:column;gap:14px;padding-top:4px">
           <label for="forgotEmail" style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;color:#d6d6dc">Account email
             <input id="forgotEmail" type="email" class="fi" autocomplete="email" required>

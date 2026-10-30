@@ -1472,6 +1472,12 @@ body.modal-open {
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
     gap: 32px;
 }
+.modal--booking .modal__form { gap: 16px; }
+.modal--booking .modal__form label { display: grid; gap: 7px; color: var(--ink); font-size: 13px; line-height: 1.35; }
+.modal--booking .modal__form label em { margin-left: 5px; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 400; }
+.modal--booking .modal__form input, .modal--booking .modal__form textarea { width: 100%; min-height: 46px; padding: 12px 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 9px; background: rgba(0,0,0,.28); color: var(--wht); font: inherit; }
+.modal--booking .modal__form textarea { min-height: 100px; resize: vertical; }
+.booking__work span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 
 .booking__work {
     margin-top: 22px;

@@ -79,7 +79,7 @@
         </p>
 
         <div class="hero__actions">
-          <a class="btn btn--red" href="library.html">Start Project <span aria-hidden="true">+</span></a>
+          <button class="btn btn--red" type="button" data-open="contactModal">Start Project <span aria-hidden="true">+</span></button>
           <a class="btn btn--line" href="#work">See the portfolio</a>
         </div>
       </div>
@@ -318,19 +318,19 @@
 
   <dialog class="modal modal--booking" id="bookingModal" aria-labelledby="bookingTitle">
     <div class="modal__box">
-      <button class="modal__x" type="button" data-close-booking aria-label="Close">Ã—</button>
+      <button class="modal__x" type="button" data-close-booking aria-label="Close">&times;</button>
       <div class="modal__intro">
         <p class="modal__label">Featured work booking</p>
-        <h2 class="modal__title" id="bookingTitle">Book this featured work</h2>
-        <p class="modal__lead">Share your details, then continue to WhatsApp to send your booking inquiry.</p>
-        <p class="booking__work">Selected work: <strong id="bookingWork"></strong></p>
+        <h2 class="modal__title" id="bookingTitle">Book This Featured Work</h2>
+        <p class="modal__lead">Share your details below to continue your booking inquiry through WhatsApp.</p>
+        <div class="booking__work"><span>Selected work</span><strong id="bookingWork"></strong></div>
       </div>
       <form class="modal__form" id="bookingForm">
-        <label>Full name<input name="name" type="text" autocomplete="name" required maxlength="160"></label>
-        <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
-        <label>Email address <span>(optional)</span><input name="email" type="email" autocomplete="email"
+        <label for="bookingName">Full name <em>Required</em><input id="bookingName" name="name" type="text" autocomplete="name" placeholder="Your full name" required maxlength="160"></label>
+        <label for="bookingPhone">Phone number <em>Required</em><input id="bookingPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0801 234 5678" required maxlength="40"></label>
+        <label for="bookingEmail">Email address <em>Optional</em><input id="bookingEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com"
             maxlength="254"></label>
-        <label>Message <span>(optional)</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+        <label for="bookingMessage">Message <em>Optional</em><textarea id="bookingMessage" name="message" rows="4" maxlength="1000" placeholder="Tell us anything helpful about your booking"></textarea></label>
         <div class="booking__actions"><button class="btn btn--ghost btn--sm" type="button"
             data-close-booking>Cancel</button><button class="btn btn--red btn--sm" type="submit">Continue to
             WhatsApp</button></div>
