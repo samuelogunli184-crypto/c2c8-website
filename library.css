@@ -1,0 +1,309 @@
+/* ---------- library page: a Pinterest-style wall ---------- */
+.lib {
+    padding: calc(var(--nav-h) + 56px) var(--pad) 96px;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255, 0, 0, .16), transparent 70%)
+}
+
+.lib__head {
+    max-width: 900px;
+    margin: 0 auto 44px;
+    text-align: center
+}
+
+.lib__title {
+    font-size: clamp(38px, 6vw, 84px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -.04em
+}
+
+.lib__lead {
+    max-width: 520px;
+    margin: 16px auto 0;
+    color: var(--ink)
+}
+
+.lib__search {
+    position: relative;
+    max-width: 620px;
+    margin: 32px auto 22px
+}
+
+.lib__search svg {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none
+}
+
+.lib__search input {
+    width: 100%;
+    min-height: 56px;
+    padding: 0 20px 0 52px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+    color: var(--wht);
+    font: inherit;
+    font-size: 17px
+}
+
+.lib__search input:focus {
+    outline: none;
+    border-color: var(--yel)
+}
+
+.lib .projects__filters {
+    justify-content: center
+}
+
+.lib__grid {
+    max-width: 1600px;
+    margin: 0 auto;
+    column-width: 230px;
+    column-gap: 14px
+}
+
+.pin {
+    position: relative;
+    margin: 0 0 14px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #150000;
+    break-inside: avoid;
+    animation: card-in .6s calc(var(--i) * .03s) cubic-bezier(.2, .8, .2, 1) backwards
+}
+
+.pin__media {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden
+}
+
+.pin__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.pin__open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 0;
+    background: none;
+    cursor: zoom-in
+}
+
+.pin::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 50%, rgba(0, 0, 0, .78));
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none
+}
+
+.pin__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 16px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .3s, transform .3s;
+    pointer-events: none
+}
+
+.pin__bar b {
+    display: block;
+    font-size: 16px
+}
+
+.pin__bar small {
+    font-size: 13px;
+    color: var(--yel)
+}
+
+.pin:hover::after,
+.pin:focus-within::after,
+.pin:hover .pin__bar,
+.pin:focus-within .pin__bar {
+    opacity: 1;
+    transform: none
+}
+
+.pin__save {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .3s, transform .25s
+}
+
+.pin__save svg {
+    width: 20px;
+    height: 20px
+}
+
+.pin__save[aria-pressed=true] svg {
+    fill: #fff
+}
+
+.pin:hover .pin__save,
+.pin:focus-within .pin__save,
+.pin__save[aria-pressed=true] {
+    opacity: 1
+}
+
+.pin__save:hover {
+    transform: scale(1.1)
+}
+
+@media (hover: none) {
+
+    .pin__save,
+    .pin::after,
+    .pin__bar {
+        opacity: 1;
+        transform: none
+    }
+
+    .pin::after {
+        opacity: .7
+    }
+}
+
+.g0 {
+    background: linear-gradient(160deg, #ff0000, #2a0000)
+}
+
+.g1 {
+    background: linear-gradient(160deg, #fffc00, #7a0000)
+}
+
+.g2 {
+    background: linear-gradient(160deg, #3a0000, #000)
+}
+
+.g3 {
+    background: linear-gradient(160deg, #b30000, #1a0000)
+}
+
+.g4 {
+    background: linear-gradient(160deg, #ff5a1f, #3a0000)
+}
+
+.g5 {
+    background: linear-gradient(160deg, #1a1a1a, #7a0000)
+}
+
+.pin__label {
+    padding: 14px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: rgba(255, 255, 255, .22)
+}
+
+.wave {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 60%
+}
+
+.wave i {
+    width: 4px;
+    height: var(--h);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .7)
+}
+
+.play {
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .5)
+}
+
+.lib__empty {
+    padding: 80px 0;
+    text-align: center;
+    color: var(--ink)
+}
+
+.pv {
+    width: min(900px, calc(100vw - 32px))
+}
+
+.pv .modal__box {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: center
+}
+
+.pv__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 16px;
+    display: grid;
+    place-items: center
+}
+
+.pv__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.pv__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px
+}
+
+.pv__actions .btn[aria-disabled=true] {
+    opacity: .5;
+    pointer-events: none
+}
+
+@media (max-width: 800px) {
+    .pv .modal__box {
+        grid-template-columns: 1fr
+    }
+
+    .pv__media {
+        max-height: 46vh;
+        aspect-ratio: auto;
+        height: 46vh
+    }
+
+    .lib__grid {
+        column-width: 150px;
+        column-gap: 10px
+    }
+
+    .pin {
+        margin-bottom: 10px
+    }
+}

@@ -1,0 +1,486 @@
+
+import { supabase } from "./src/supabase.js";
+
+const BUCKET = "c2c8-media";
+const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+    })[char]);
+}
+
+async function getImage(item) {
+    if (item.external_url) return item.external_url;
+    if (!item.storage_path) return "";
+
+    const { data, error } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrl(item.storage_path, 3600);
+
+    if (error) {
+        console.error("C2C8: Could not load image:", error.message);
+        return "";
+    }
+
+    return data?.signedUrl || "";
+}
+
+async function loadContent() {
+    const { data, error } = await supabase
+        .from("content_items")
+        .select("*")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+}
+
+/* =========================================
+   TESTIMONIALS — LOADED FROM SUPABASE
+========================================= */
+
+async function loadTestimonials() {
+    const { data, error } = await supabase
+        .from("testimonials")
+        .select(
+            "client_name, client_role, quote, rating, sort_order, is_published, created_at"
+        )
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("C2C8: Could not load testimonials:", error.message);
+        throw error;
+    }
+
+    return data || [];
+}
+
+async function renderTestimonials() {
+    const track = document.querySelector("#testiTrack");
+
+    if (!track) {
+        console.warn(
+            "C2C8: #testiTrack was not found. Check the testimonial section in the HTML."
+        );
+        return;
+    }
+
+    try {
+        const testimonials = await loadTestimonials();
+
+        if (!testimonials.length) {
+            track.innerHTML = "";
+            return;
+        }
+
+        track.innerHTML = testimonials.map((item) => {
+            const clientName = item.client_name || "Client";
+            const clientRole = item.client_role || "";
+            const quoteText = item.quote || "";
+
+            const rawRating = Number(item.rating);
+            const rating = Number.isFinite(rawRating)
+                ? Math.max(0, Math.min(5, Math.round(rawRating)))
+                : 5;
+
+            const initials = clientName
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((word) => word.charAt(0).toUpperCase())
+                .join("");
+
+            const stars = Array.from({ length: 5 }, (_, index) => {
+                const filled = index < rating;
+
+                return `
+          <span
+            class="tcard__star ${filled ? "is-filled" : "is-empty"}"
+            aria-hidden="true"
+            style="color: ${filled ? "#fffc00" : "rgba(255,252,0,0.3)"
+                    }"
+          >★</span>
+        `;
+            }).join("");
+
+            return `
+        <article class="tcard">
+          <div
+            class="tcard__stars"
+            role="img"
+            aria-label="Rated ${rating} out of 5 stars"
+            style="color:#fffc00;"
+          >
+            ${stars}
+          </div>
+
+          <p class="tcard__quote">“${escapeHTML(quoteText)}”</p>
+
+          <div class="tcard__who">
+            <span class="tcard__avatar" aria-hidden="true">
+              ${escapeHTML(initials)}
+            </span>
+
+            <div>
+              <b>${escapeHTML(clientName)}</b>
+              <small>${escapeHTML(clientRole)}</small>
+            </div>
+          </div>
+        </article>
+      `;
+        }).join("");
+    } catch (error) {
+        console.error("C2C8: Failed to render testimonials:", error);
+    }
+}
+
+/* =========================================
+   PROJECTS
+========================================= */
+
+async function renderProjects(items) {
+    const grid = document.querySelector("#projectGrid");
+    if (!grid) return;
+
+    const projects = items.filter((item) => item.show_in_portfolio && !item.show_in_library);
+
+    const cards = await Promise.all(
+        projects.map(async (item) => {
+            const image = await getImage(item);
+            const title = escapeHTML(item.title || "Untitled project");
+            const category = escapeHTML(item.category || "Creative Work");
+
+            return `
+        <article class="project">
+          ${image
+                    ? `<img
+                   src="${escapeHTML(image)}"
+                   alt="${escapeHTML(
+                        item.alt_text || item.title || "Project image"
+                    )}"
+                   loading="lazy"
+                 >`
+                    : `<div class="project__ph">${category}</div>`
+                }
+
+          <div class="project__info">
+            <h3 class="project__name">${title}</h3>
+            <p class="project__cat">${category}</p>
+          </div>
+        </article>
+      `;
+        })
+    );
+
+    grid.innerHTML = cards.join("");
+}
+
+/* =========================================
+   FEATURED WORKS
+   Existing carousel behaviour preserved
+========================================= */
+
+function featuredService(item) {
+    return item.service || item.category || "Graphic Design";
+}
+
+async function renderFeatured(items) {
+    const originalWrap = document.querySelector("#cc");
+    if (!originalWrap) return;
+
+    const wrap = originalWrap.cloneNode(true);
+    originalWrap.replaceWith(wrap);
+
+    const stage = wrap.querySelector("#ccStage");
+    const panel = wrap.querySelector("#ccPanel");
+    const dots = wrap.querySelector("#ccDots");
+
+    if (!stage || !panel || !dots) return;
+
+    const featuredItems = items.filter(
+        (item) => item.show_in_featured && !item.show_in_portfolio && !item.show_in_library && item.is_published
+    );
+
+    const featured = await Promise.all(
+        featuredItems.map(async (item) => ({
+            n: item.title || "Untitled project",
+            svc: featuredService(item),
+            img: await getImage(item),
+            pos: item.image_position || "center center",
+            d: item.description || item.alt_text ||
+                "Explore this creative project.",
+            tags: Array.isArray(item.tags)
+                ? item.tags
+                : typeof item.tags === "string"
+                    ? item.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
+                    : [],
+        }))
+    );
+
+    if (!featured.length) {
+        stage.innerHTML = "";
+        dots.innerHTML = "";
+        panel.innerHTML =
+            `<p class="cc__pdetail">Featured projects will appear here soon.</p>`;
+        return;
+    }
+
+    const n = featured.length;
+    const mod = (a) => ((a % n) + n) % n;
+
+    const off = (i, p) => {
+        let d = (i - p) % n;
+        if (d > n / 2) d -= n;
+        if (d < -n / 2) d += n;
+        return d;
+    };
+
+    stage.innerHTML = `
+    <div class="cc__ring" id="ccRing">
+      ${featured.map((f, i) => `
+        <button
+          class="cc__card"
+          type="button"
+          data-i="${i}"
+          aria-label="Show ${escapeHTML(f.n)}"
+        >
+          ${f.img
+            ? `<img
+                   src="${escapeHTML(f.img)}"
+                   alt="${escapeHTML(f.n)}"
+                   draggable="false"
+                   style="object-position:${escapeHTML(f.pos)}"
+                 >`
+            : ""
+        }
+          <span class="cc__name">${escapeHTML(f.n)}</span>
+        </button>
+      `).join("")}
+    </div>
+  `;
+
+    dots.innerHTML = featured.map((f, i) => `
+    <button
+      class="cc__dot"
+      type="button"
+      data-i="${i}"
+      aria-label="${escapeHTML(f.n)}"
+    ></button>
+  `).join("");
+
+    const ring = stage.querySelector("#ccRing");
+    const cards = [...ring.children];
+    const dotEls = [...dots.children];
+
+    let idx = 0;
+    let pos = 0;
+    let R = 760;
+    let step = 24;
+    let gap = 300;
+    let raf = 0;
+    let last = 0;
+    let drag = null;
+    let moved = false;
+    let swap = 0;
+
+    const paint = () => {
+        cards.forEach((card, i) => {
+            const d = off(i, pos);
+            const a = Math.abs(d);
+            const opacity = Math.max(0, 1 - Math.max(0, a - 0.5) * 0.28);
+
+            card.style.transform =
+                `rotateY(${-d * step}deg) translateZ(${-R}px)`;
+
+            card.style.setProperty("--o", opacity.toFixed(3));
+            card.style.setProperty("--b", Math.max(0.4, 1 - a * 0.2).toFixed(3));
+            card.style.visibility = opacity < 0.03 ? "hidden" : "visible";
+        });
+    };
+
+    const layout = () => {
+        const cw = Math.max(190, Math.min(300, stage.clientWidth * 0.24));
+
+        R = cw * 2.7;
+        gap = cw * 1.1;
+        step = ((gap / R) * 180) / Math.PI;
+
+        stage.style.setProperty("--cw", `${cw}px`);
+        stage.style.setProperty("--ch", `${Math.round(cw * 1.45)}px`);
+        stage.style.perspective = `${R * 1.9}px`;
+
+        ring.style.transform = `translateZ(${R}px)`;
+        paint();
+    };
+
+    const tick = (now) => {
+        const dt = Math.min((now - last) / 1000, 0.05);
+
+        last = now;
+        pos += (idx - pos) * (1 - Math.exp(-dt * 6));
+
+        if (Math.abs(idx - pos) < 0.002) pos = idx;
+
+        paint();
+        raf = pos === idx ? 0 : requestAnimationFrame(tick);
+    };
+
+    const show = () => {
+        const k = mod(idx);
+        const f = featured[k];
+
+        cards.forEach((card, i) =>
+            card.classList.toggle("is-active", i === k)
+        );
+
+        dotEls.forEach((dot, i) =>
+            dot.setAttribute("aria-current", String(i === k))
+        );
+
+        const fill = () => {
+            panel.innerHTML = `
+        <h3 class="cc__pname">${escapeHTML(f.n)}</h3>
+        <p class="cc__pdetail">${escapeHTML(f.d)}</p>
+        <ul class="works__tags">
+          ${f.tags.map((tag) =>
+                `<li>${escapeHTML(tag)}</li>`
+            ).join("")}
+        </ul>
+        <button
+          class="btn btn--red btn--sm"
+          type="button"
+          data-book-featured="${escapeHTML(f.n)}"
+        >Book this featured work</button>
+      `;
+
+            panel.classList.remove("is-swap");
+        };
+
+        clearTimeout(swap);
+
+        if (!panel.innerHTML) return fill();
+
+        panel.classList.add("is-swap");
+        swap = window.setTimeout(fill, 280);
+    };
+
+    const go = (i) => {
+        idx = Math.round(i);
+        show();
+
+        if (reduceMotion) {
+            pos = idx;
+            paint();
+        } else if (!raf) {
+            last = performance.now();
+            raf = requestAnimationFrame(tick);
+        }
+    };
+
+    stage.addEventListener("pointerdown", (event) => {
+        drag = { x: event.clientX, p: pos };
+        moved = false;
+    });
+
+    stage.addEventListener("pointermove", (event) => {
+        if (!drag) return;
+
+        const dx = event.clientX - drag.x;
+
+        if (!moved && Math.abs(dx) > 6) {
+            moved = true;
+            try {
+                stage.setPointerCapture(event.pointerId);
+            } catch { }
+        }
+
+        if (moved) {
+            pos = drag.p - dx / gap;
+            paint();
+        }
+    });
+
+    const release = () => {
+        if (drag && moved) go(pos);
+        drag = null;
+    };
+
+    stage.addEventListener("pointerup", release);
+    stage.addEventListener("pointercancel", release);
+
+    stage.addEventListener("click", (event) => {
+        if (moved) {
+            moved = false;
+            return;
+        }
+
+        const card = event.target.closest(".cc__card");
+
+        if (card) {
+            go(idx + off(Number(card.dataset.i), idx));
+        }
+    });
+
+    stage.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") go(idx - 1);
+        if (event.key === "ArrowRight") go(idx + 1);
+    });
+
+    wrap.addEventListener("click", (event) => {
+        const arrow = event.target.closest(".cc__arrow");
+        const dot = event.target.closest(".cc__dot");
+
+        if (arrow) go(idx + Number(arrow.dataset.dir));
+        if (dot) go(idx + off(Number(dot.dataset.i), idx));
+    });
+
+    window.addEventListener("resize", layout);
+
+    layout();
+    go(0);
+
+    if (!reduceMotion) {
+        wrap.classList.add("is-armed");
+
+        if ("IntersectionObserver" in window) {
+            new IntersectionObserver((entries, observer) => {
+                if (entries[0]?.isIntersecting) {
+                    wrap.classList.add("is-in");
+                    observer.disconnect();
+                }
+            }, { threshold: 0.2 }).observe(wrap);
+        }
+    }
+}
+
+/* =========================================
+   INITIAL LOAD
+========================================= */
+
+async function refreshPublicContent() {
+    try {
+        const items = await loadContent();
+
+        await Promise.all([
+            renderProjects(items),
+            renderFeatured(items),
+            renderTestimonials(),
+        ]);
+    } catch (error) {
+        console.error("C2C8 public content loading failed:", error);
+    }
+}
+
+refreshPublicContent();

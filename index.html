@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C2C8 | Chosen 2 Create</title>
+  <meta name="description"
+    content="Portfolio and creative library: stock images, design concepts, audio, and video from Chosen 2 Create." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preload" as="image" href="assets/logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <noscript>
+    <style>
+      .loader {
+        display: none;
+      }
+
+      body.loading {
+        overflow: auto;
+      }
+
+      .hero__line>span {
+        transform: none;
+      }
+    </style>
+  </noscript>
+</head>
+
+<body class="loading">
+  <div class="loader" id="loader" role="status" aria-label="Loading">
+    <img src="assets/logo.png" alt="Chosen 2 Create" />
+    <div class="loader__bar" aria-hidden="true"><i></i></div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top"><img src="assets/logo.png" alt="C2C8" height="44" /></a>
+    <nav class="nav__menu" id="menu" aria-label="Main">
+      <a href="#top">Home</a>
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="library.html">Library</a>
+      <!-- <a href="#contact" data-open="contactModal">Contact</a> -->
+    </nav>
+    <button class="nav__cta" type="button" data-open="contactModal">
+      Contact Us <span aria-hidden="true">+</span>
+    </button>
+    <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="hero">
+      <canvas class="hero__wave" id="wave" aria-hidden="true"></canvas>
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <h1 class="hero__title">
+          <span class="hero__line"><span>Born to Cre8te.</span></span>
+          <span class="hero__line hero__line--soft"><span>Chosen to inspire.</span></span>
+        </h1>
+
+        <p class="hero__typing">
+          <span class="sr">Stock images, design concepts, audio, and video for
+            creatives.</span>
+          <span id="typewriter" aria-hidden="true"></span><i class="hero__caret" aria-hidden="true"></i>
+        </p>
+
+        <p class="hero__lead">
+          Chosen 2 Cre8te brings ideas to life through bold design, creative
+          storytelling, and impactful visuals.
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--red" href="library.html">Start Project <span aria-hidden="true">+</span></a>
+          <a class="btn btn--line" href="#work">See the portfolio</a>
+        </div>
+      </div>
+
+      <p class="hero__tag">Born to cre8te. Chosen to inspire.</p>
+    </section>
+
+    <section class="about" id="about">
+      <div class="about__photo">
+        <img class="about__img" src="assets/creator.jpg" width="1122" height="1402"
+          alt="The creator behind Chosen 2 Create" loading="lazy" />
+      </div>
+      <div class="about__wrap">
+        <div class="about__text">
+          <p class="about__label about__rv" style="--d: 0">HOW C2C8 CAME ABOUT</p>
+          <h2 class="about__title about__rv" style="--d: 1">
+            Creativity<br /><span class="about__soft">is a calling.</span>
+          </h2>
+          <p class="about__p about__rv" style="--d: 2">
+            C2C8 did not start as a business. It started as a <b style="color: red;">PASSION</b>.
+            <br>
+            <br>
+            A deep, restless passion for creativity. The kind that doesn't let you sleep. The kind that makes you see
+            ideas in everything. From childhood, I knew I was not just created to consume - I was created to CREATE.
+            <br>
+            <br>
+            Then the passion became a <b style="color: red;">CALLING</b>.
+            <br>
+            <br>
+            I realized my creativity was not just for me. It was God-given. A gift placed in my hands for a reason
+            bigger than myself. It was a calling to do more than just make beautiful things - it was a calling to make
+            meaning.
+            <br>
+            <br>
+            That calling then became a <b style="color: red;">VISION</b>.
+          </p>
+
+          <div class="about__cta about__rv" style="--d: 4">
+            <a class="btn btn--red btn--sm" href="about.html">
+              Read more
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v16m0 0 6-6m-6 6-6-6" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <p class="about__tag about__rv" style="--d: 5">
+        <b>Aloaye God’s Chosen Kelobo </b>Founder, Chosen2Cre8te
+      </p>
+    </section>
+
+    <section class="works" id="work">
+      <div class="works__wrap">
+        <div class="works__head">
+          <div>
+            <p class="works__label">Featured work</p>
+            <h2 class="works__title">Work that speaks for itself.</h2>
+          </div>
+          <p class="works__lead">
+            Drag the wall, tap a card or use the arrows, then book what you
+            like.
+          </p>
+        </div>
+        <div class="cc" id="cc">
+          <div class="cc__stage" id="ccStage" tabindex="0"
+            aria-label="Featured work gallery. Use the left and right arrow keys to browse."></div>
+          <div class="cc__panel" id="ccPanel" aria-live="polite"></div>
+          <div class="cc__controls">
+            <button class="cc__arrow" type="button" data-dir="-1" aria-label="Previous work">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <div class="cc__dots" id="ccDots"></div>
+            <button class="cc__arrow" type="button" data-dir="1" aria-label="Next work">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects" id="projects">
+      <div class="projects__wrap">
+        <div class="projects__head">
+          <div>
+            <p class="works__label">Selected projects</p>
+            <h2 class="works__title">The work we’ve made.</h2>
+          </div>
+          <div class="projects__filters" id="filters" role="group" aria-label="Filter projects">
+            <button class="chip" type="button" data-f="all" aria-pressed="true">
+              All
+            </button>
+            <button class="chip" type="button" data-f="photography" aria-pressed="false">
+              Photography
+            </button>
+            <button class="chip" type="button" data-f="videography" aria-pressed="false">
+              Videography
+            </button>
+            <button class="chip" type="button" data-f="motion" aria-pressed="false">
+              Motion Graphics
+            </button>
+            <button class="chip" type="button" data-f="branding" aria-pressed="false">
+              Branding
+            </button>
+          </div>
+        </div>
+        <div class="projects__grid" id="projectGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="testi" id="testimonials">
+      <div class="testi__wrap">
+        <div class="testi__head">
+          <p class="works__label">Testimonials</p>
+          <h2 class="works__title">What our clients say.</h2>
+        </div>
+        <div class="testi__stage" id="testiStage">
+          <div class="testi__view">
+            <div class="testi__track" id="testiTrack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="horizon" id="horizon">
+      <canvas class="horizon__aurora" id="horizonAurora" aria-hidden="true"></canvas>
+      <canvas class="horizon__canvas" id="horizonCanvas" aria-hidden="true"></canvas>
+      <div class="horizon__content">
+        <p class="works__label">Let’s work together</p>
+        <h2 class="horizon__title">Your idea deserves to be seen.</h2>
+        <button class="btn btn--red" type="button" data-open="contactModal">
+          Start a project <span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="foot__brand"><img src="assets/logo.png" alt="Chosen 2 Create" height="40" /><span>© <span
+          id="year"></span> Chosen 2 Create</span></span>
+    <span class="foot__social"><a class="soc soc--wa" data-social="whatsapp" href="#" target="_blank" rel="noopener"
+        aria-label="WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          <path d="M9.5 8.5c0 3 3 6 6 6l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z" />
+        </svg></a><a class="soc soc--ig" data-social="instagram" href="#" target="_blank" rel="noopener"
+        aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <path d="M17.5 6.5h.01" />
+        </svg></a><a class="soc soc--tt" data-social="tiktok" href="#" target="_blank" rel="noopener"
+        aria-label="TikTok"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+          <path d="M14 3c.3 2.6 2 4.4 5 4.6" />
+        </svg></a></span>
+  </footer>
+
+  <dialog class="modal modal--glass" id="contactModal" aria-labelledby="cmTitle">
+    <div class="modal__box">
+      <button class="modal__x" type="button" data-close aria-label="Close">
+        ×
+      </button>
+      <div class="modal__intro">
+        <p class="modal__label">Start a project</p>
+        <h2 class="modal__title" id="cmTitle">Let’s make something.</h2>
+        <p class="modal__lead">
+          Tell us what you have in mind and we’ll get back to you.
+        </p>
+        <ul class="modal__direct">
+          <li><span>Email</span><a id="cmEmail" href="#"></a></li>
+          <li><span>WhatsApp</span><a id="cmWhatsApp" href="#" target="_blank" rel="noopener"></a></li>
+          <li><span>Phone</span><a id="cmPhone" href="#"></a></li>
+        </ul>
+        <div class="modal__social">
+          <a class="social social--wa" data-social="whatsapp" href="#" target="_blank" rel="noopener"><svg width="18"
+              height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              <path d="M9.5 8.5c0 3 3 6 6 6l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z" />
+            </svg>WhatsApp</a><a class="social social--ig" data-social="instagram" href="#" target="_blank"
+            rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <path d="M17.5 6.5h.01" />
+            </svg>Instagram</a>
+
+          <a class="social social--tt" data-social="tiktok" href="#" target="_blank" rel="noopener"><svg width="18"
+              height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+              <path d="M14 3c.3 2.6 2 4.4 5 4.6" />
+            </svg>TikTok</a>
+        </div>
+      </div>
+      <form class="modal__form" id="contactForm">
+        <label>Name<input name="name" type="text" autocomplete="name" required /></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+        <label>What do you need?
+          <select name="service">
+            <option>Photography</option>
+            <option>Videography</option>
+            <option>Motion Graphics</option>
+            <option>Branding</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Message<textarea name="message" rows="4" required></textarea>
+        </label>
+        <button class="btn btn--red btn--sm" type="submit">
+          Send message
+        </button>
+        <p class="modal__status" id="cmStatus" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="storyModal" aria-labelledby="smTitle">
+    <div class="modal__box">
+      <button class="modal__x" type="button" data-close aria-label="Close">
+        ×
+      </button>
+      <p class="modal__label">How C2C8 began</p>
+      <h2 class="modal__title" id="smTitle">It started with one idea.</h2>
+      <p class="modal__text">
+        [Paragraph 1: who started C2C8, where, and when.]
+      </p>
+      <p class="modal__text">
+        [Paragraph 2: why the name is “Chosen 2 Create”, and what the library
+        is for.]
+      </p>
+      <p class="modal__quote">If you’re chosen to create, create.</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal--booking" id="bookingModal" aria-labelledby="bookingTitle">
+    <div class="modal__box">
+      <button class="modal__x" type="button" data-close-booking aria-label="Close">Ã—</button>
+      <div class="modal__intro">
+        <p class="modal__label">Featured work booking</p>
+        <h2 class="modal__title" id="bookingTitle">Book this featured work</h2>
+        <p class="modal__lead">Share your details, then continue to WhatsApp to send your booking inquiry.</p>
+        <p class="booking__work">Selected work: <strong id="bookingWork"></strong></p>
+      </div>
+      <form class="modal__form" id="bookingForm">
+        <label>Full name<input name="name" type="text" autocomplete="name" required maxlength="160"></label>
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+        <label>Email address <span>(optional)</span><input name="email" type="email" autocomplete="email"
+            maxlength="254"></label>
+        <label>Message <span>(optional)</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+        <div class="booking__actions"><button class="btn btn--ghost btn--sm" type="button"
+            data-close-booking>Cancel</button><button class="btn btn--red btn--sm" type="submit">Continue to
+            WhatsApp</button></div>
+        <p class="modal__status" id="bookingStatus" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/config.js"></script>
+  <script src="/script.js"></script>
+  <script type="module" src="./c2c8-dynamic-content.js"></script>
+  <script type="module" src="./contact-inquiries.js"></script>
+  <script type="module" src="./featured-booking.js"></script>
+</body>
+
+</html>
