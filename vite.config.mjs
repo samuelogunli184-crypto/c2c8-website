@@ -14,6 +14,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: resolve(root, 'index.html'),
+        portfolio: resolve(root, 'portfolio.html'),
         about: resolve(root, 'about.html'),
         library: resolve(root, 'library.html'),
         admin: resolve(root, 'admin/index.html'),
