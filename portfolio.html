@@ -35,39 +35,96 @@
   </header>
 
   <main>
-    <section class="portfolio-hero" aria-labelledby="portfolio-title">
+    <!-- ============ HERO: portrait blended into the background, giant word in front ============ -->
+    <section class="ph" id="top" aria-labelledby="portfolio-title">
       <h1 id="portfolio-title" class="sr">Aloaye God's Chosen Kelobo</h1>
-      <div class="portfolio-hero__portrait-wrap"><img class="portfolio-hero__portrait" src="assets/creator.jpg" width="900" height="1200" alt="Portrait of Aloaye God's Chosen Kelobo, founder of C2C8" fetchpriority="high"></div>
-      <div class="portfolio-hero__word" aria-hidden="true"></div>
-      <p class="portfolio-hero__caption portfolio-hero__caption--role">Visionary Creative · Identity Architect</p>
-      <a class="portfolio-hero__about" href="#about-me-title" aria-label="Go to About section"><svg viewBox="0 0 90 24" aria-hidden="true"><path d="M2 12h80m-10-9 10 9-10 9"/></svg></a>
-      <div class="portfolio-hero__identity"><p>Aloaye God's Chosen Kelobo</p><div class="portfolio-hero__socials" aria-label="Social links"><a class="soc soc--wa" data-social="whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"></a><a class="soc soc--ig" data-social="instagram" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram"></a><a class="soc soc--tt" data-social="tiktok" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok"></a></div></div>
-      <a class="portfolio-hero__email" href="mailto:aloayekelobo02@gmail.com">aloayekelobo02@gmail.com</a>
+      <div class="ph__light" aria-hidden="true"></div>
+      <div class="ph__photo">
+        <img src="assets/creator.jpg" width="1080" height="1350"
+          alt="Portrait of Aloaye God's Chosen Kelobo, founder of C2C8" fetchpriority="high">
+      </div>
+      <div class="ph__shade" aria-hidden="true"></div>
+
+      <!-- the word is split in two lines: on desktop they sit side by side (CHOSEN), on mobile they stack (CHO / SEN) -->
+      <div class="ph__word" aria-hidden="true">
+        <span class="ph__line"><span class="ph__l">C</span><span class="ph__l">H</span><span
+            class="ph__l">O</span></span>
+        <span class="ph__line"><span class="ph__l">S</span><span class="ph__l">E</span><span
+            class="ph__l">N</span></span>
+      </div>
+      <div class="ph__word ph__word--face" aria-hidden="true">
+        <span class="ph__line"><span class="ph__l">C</span><span class="ph__l">H</span><span
+            class="ph__l">O</span></span>
+        <span class="ph__line"><span class="ph__l">S</span><span class="ph__l">E</span><span
+            class="ph__l">N</span></span>
+      </div>
+
+      <p class="ph__cap ph__cap--role">Visionary Creative · Identity Architect</p>
+      <a class="ph__cap ph__arrow" href="#about-net" aria-label="Go to About section">
+        <svg viewBox="0 0 90 24" aria-hidden="true">
+          <path d="M2 12h84m-10-9 10 9-10 9" />
+        </svg>
+      </a>
+      <div class="ph__bottom">
+        <div>
+          <p class="ph__name">Aloaye God's Chosen Kelobo</p>
+          <div class="ph__socials" aria-label="Social links"><a class="soc soc--wa" data-social="whatsapp" href="#"
+              target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"></a><a class="soc soc--ig"
+              data-social="instagram" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram"></a><a
+              class="soc soc--tt" data-social="tiktok" href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="TikTok"></a></div>
+        </div>
+        <a class="ph__mail" href="mailto:aloayekelobo02@gmail.com">aloayekelobo02@gmail.com</a>
+      </div>
     </section>
 
-    <section class="portfolio-story" aria-labelledby="about-me-title">
-      <p class="portfolio-eyebrow">The story behind the work</p>
-      <h2 id="about-me-title">ABOUT ME</h2>
-      <article class="portfolio-chapter">
-        <div class="portfolio-chapter__number">01</div>
-        <p>My name is Aloaye God's Chosen Kelobo. I am a visionary Creative driven by a strong passion for visual
-          storytelling. I'm not just a brand designer but an <mark>identity architect</mark>. I'm a Multi-disciplinary
-          creative - designer, strategist, storyteller, builder. But titles don't define me, calling does.</p>
-      </article>
-      <article class="portfolio-chapter">
-        <div class="portfolio-chapter__number">02</div>
-        <p>My vision isn't just to make brands look good. It's to make people remember who they are. Most people build
-          brands to be seen; I build brands <mark>so people can see themselves</mark>. Every project I deliver is
-          carefully designed and created to meet client goals while maintaining strong visual appeal and
-          professionalism.</p>
-      </article>
-      <article class="portfolio-chapter">
-        <div class="portfolio-chapter__number">03</div>
-        <p>As a growing creative, I continuously improve my skills, create new ideas, new strategies and refine my
-          creative process to deliver better results. I believe edits, designs and graphics are not just about
-          popularity and beauty - it's about <mark>clarity, impact and quality</mark>.</p>
-      </article>
+    <!-- ============ ABOUT: scattered boxes joined by curved wires; a pulse lights each box ============ -->
+    <section class="net" id="about-net" aria-labelledby="about-me-title">
+      <div class="net__head">
+        <p class="net__kicker">The story behind the work</p>
+        <h2 id="about-me-title" class="net__title">ABOUT ME</h2>
+      </div>
+      <div class="net__stage">
+        <svg class="net__svg" aria-hidden="true"></svg>
+        <article class="net__box" data-i="1">
+          <h3 class="net__label">Who I am</h3>
+          <p class="net__text">My name is Aloaye God's Chosen Kelobo. I am a visionary Creative driven by a strong
+            passion for visual storytelling.</p>
+        </article>
+        <article class="net__box" data-i="2">
+          <h3 class="net__label">Beyond titles</h3>
+          <p class="net__text">I'm not just a brand designer but an <span class="net__hl">identity architect</span>.
+            I'm a Multi-disciplinary creative - designer, strategist, storyteller, builder. But titles don't define me,
+            calling does.</p>
+        </article>
+        <article class="net__box" data-i="3">
+          <h3 class="net__label">My vision</h3>
+          <p class="net__text">My vision isn't just to make brands look good. It's to make people remember who they
+            are.</p>
+        </article>
+        <article class="net__box" data-i="4">
+          <h3 class="net__label">Brands with identity</h3>
+          <p class="net__text">Most people build brands to be seen; I build brands <span class="net__hl">so people can
+              see themselves</span>.</p>
+        </article>
+        <article class="net__box" data-i="5">
+          <h3 class="net__label">How I work</h3>
+          <p class="net__text">Every project I deliver is carefully designed and created to meet client goals while
+            maintaining strong visual appeal and professionalism.</p>
+        </article>
+        <article class="net__box" data-i="6">
+          <h3 class="net__label">Always growing</h3>
+          <p class="net__text">As a growing creative, I continuously improve my skills, create new ideas, new
+            strategies and refine my creative process to deliver better results.</p>
+        </article>
+        <article class="net__box" data-i="7">
+          <h3 class="net__label">What I believe</h3>
+          <p class="net__text">I believe edits, designs and graphics are not just about popularity and beauty - it's
+            about <span class="net__hl">clarity, impact and quality</span>.</p>
+        </article>
+      </div>
     </section>
+
     <section class="portfolio-closing" aria-label="Calling">
       <p>Behind every great brand Identity; there's always a <span>Calling.</span></p>
       <a class="btn btn--red" href="index.html#projects">View works</a>
@@ -77,7 +134,6 @@
       <div class="portfolio-contact__card">
         <div class="portfolio-contact__qr"><img data-qr-src="assets/qr-code.png" width="180" height="180" loading="lazy"
             alt="QR code to connect with C2C8">
-          <p hidden>Provide <code>assets/qr-code.png</code> cropped from the About Me graphic.</p>
         </div>
         <div>
           <p class="portfolio-eyebrow">Let’s create with purpose</p>
