@@ -1070,14 +1070,33 @@ body.loading .hero__line>span {
 }
 
 .works__img,
-.project img {
+.project img,
+.project video {
+    display: block;
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 20%;
     transition: transform .9s cubic-bezier(.2, .8, .2, 1)
+}
+
+.works__img {
+    object-fit: cover;
+    object-position: center 20%
+}
+
+.project img,
+.project video {
+    object-fit: contain;
+    object-position: center;
+    background: #080808
+}
+
+.project video {
+    z-index: 1;
+    visibility: visible;
+    opacity: 1;
 }
 
 .works__card.is-open .works__img {
@@ -1257,10 +1276,22 @@ body.loading .hero__line>span {
     gap: 18px;
     min-height: 320px
 }
+
+.projects__more {
+    display: flex;
+    margin: 32px auto 0
+}
+
+.projects__more:focus-visible {
+    outline: 2px solid var(--yel);
+    outline-offset: 4px
+}
+
 .projects__state { grid-column: 1 / -1; color: var(--muted); padding: 24px 0; }
 
 .project {
     aspect-ratio: 4/5;
+    cursor: pointer;
     animation: card-in .7s calc(var(--i) * .07s) cubic-bezier(.2, .8, .2, 1) backwards
 }
 
@@ -2117,10 +2148,6 @@ body.modal-open {
         aspect-ratio: 3 / 4
     }
 
-    .project img {
-        object-fit: cover
-    }
-
     .project__info {
         padding: 16px
     }
@@ -2129,108 +2156,110 @@ body.modal-open {
         font-size: clamp(16px, 4vw, 20px)
     }
 
-    .project img {
-        cursor: zoom-in
-    }
+}
 
-    .project {
-        cursor: pointer
-    }
+.project-details-overlay[hidden] {
+    display: none
+}
 
-    .project-details-overlay[hidden] {
-        display: none
-    }
+.project-details-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    background: rgba(0, 0, 0, .85);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    animation: project-overlay-in .22s ease-out both
+}
 
-    .project-details-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 120;
-        display: grid;
-        place-items: center;
-        padding: 10px;
-        background: rgba(0, 0, 0, .85);
-        -webkit-backdrop-filter: blur(12px);
-        backdrop-filter: blur(12px);
-        animation: project-overlay-in .22s ease-out both
-    }
+.project-details-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(90vw, 720px);
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 16px;
+    background: rgba(12, 12, 12, .94);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .65);
+    animation: project-modal-in .26s cubic-bezier(.2, .8, .2, 1) both
+}
 
-    .project-details-modal {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        width: 90vw;
-        max-height: 85vh;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        border: 1px solid rgba(255, 255, 255, .16);
-        border-radius: 16px;
-        background: rgba(12, 12, 12, .94);
-        box-shadow: 0 24px 80px rgba(0, 0, 0, .65);
-        animation: project-modal-in .26s cubic-bezier(.2, .8, .2, 1) both
-    }
+.project-details-modal__close {
+    position: sticky;
+    top: 10px;
+    z-index: 1;
+    align-self: flex-end;
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    margin: 10px 10px -54px 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .72);
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer
+}
 
-    .project-details-modal__close {
-        position: sticky;
-        top: 10px;
-        z-index: 1;
-        align-self: flex-end;
-        display: grid;
-        place-items: center;
-        flex: 0 0 44px;
-        width: 44px;
-        height: 44px;
-        margin: 10px 10px -54px 0;
-        padding: 0;
-        border: 1px solid rgba(255, 255, 255, .3);
-        border-radius: 50%;
-        background: rgba(0, 0, 0, .72);
-        color: #fff;
-        font-size: 28px;
-        line-height: 1;
-        cursor: pointer
-    }
+.project-details-modal__image,
+.project-details-modal__video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 50vh;
+    max-height: 50dvh;
+    flex: 0 0 auto;
+    object-fit: contain;
+    background: #000
+}
 
-    .project-details-modal__image {
-        display: block;
-        width: 100%;
-        max-height: 45vh;
-        flex: 0 0 auto;
-        object-fit: contain;
-        background: #000
-    }
+.project-details-modal__image[hidden],
+.project-details-modal__video[hidden] {
+    display: none
+}
 
-    .project-details-modal__content {
-        padding: 20px
-    }
+.project-details-modal__content {
+    padding: 20px
+}
 
-    .project-details-modal__title {
-        color: #fff;
-        font-size: clamp(24px, 7vw, 34px);
-        font-weight: 800;
-        line-height: 1.1;
-        letter-spacing: -.03em
-    }
+.project-details-modal__title {
+    color: #fff;
+    font-size: clamp(24px, 7vw, 34px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.03em
+}
 
-    .project-details-modal__category {
-        display: inline-flex;
-        width: fit-content;
-        margin-top: 14px;
-        padding: 5px 12px;
-        border: 1px solid rgba(255, 0, 0, .55);
-        border-radius: 999px;
-        background: rgba(255, 0, 0, .16);
-        color: var(--red);
-        font-size: 13px;
-        font-weight: 600
-    }
+.project-details-modal__category {
+    display: inline-flex;
+    width: fit-content;
+    margin-top: 14px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 0, 0, .55);
+    border-radius: 999px;
+    background: rgba(255, 0, 0, .16);
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 600
+}
 
-    .project-details-modal__description {
-        margin-top: 14px;
-        color: var(--ink);
-        font-size: 15px;
-        line-height: 1.6;
-        overflow-wrap: anywhere
-    }
+.project-details-modal__description {
+    margin-top: 14px;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere
 }
 
 @keyframes project-overlay-in {

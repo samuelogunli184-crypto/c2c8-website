@@ -176,36 +176,59 @@ async function renderProjects(items, categories) {
         });
     }
 
+    if (grid.nextElementSibling?.classList.contains("projects__more")) {
+        grid.nextElementSibling.remove();
+    }
     const projects = items.filter((item) => item.show_in_portfolio && !item.show_in_library);
     if (!projects.length) {
         grid.innerHTML = '<p class="projects__state">Published projects will appear here soon.</p>';
         return;
     }
 
-    const cards = await Promise.all(
-        projects.map(async (item) => {
-            const image = await getImage(item);
-            const title = escapeHTML(item.title || "Untitled project");
-            const category = escapeHTML(item.category || "Creative Work");
-            const description = escapeHTML(item.description || "Project details will be added soon.");
+    let visibleCount = 6;
 
-            return `
-        <article
-          class="project"
-          data-project-title="${title}"
-          data-project-category="${category}"
-          data-project-description="${description}"
-        >
-          ${image
-                    ? `<img
+    async function renderProject(item) {
+        const image = await getImage(item);
+        const isVideo = String(item.media_type || "image").toLowerCase() === "video";
+        if (isVideo) {
+            console.log("Visual stream rendering check:", item.title, image);
+        }
+        const title = escapeHTML(item.title || "Untitled project");
+        const category = escapeHTML(item.category || "Creative Work");
+        const description = escapeHTML(item.description || "Project details will be added soon.");
+        const media = image && isVideo
+            ? `<video
+                   src="${escapeHTML(image)}"
+                   type="video/mp4"
+                   autoplay
+                   loop
+                   muted
+                   playsinline
+                   preload="metadata"
+                   aria-label="${escapeHTML(item.alt_text || item.title || "Project video")}"
+                 ></video>`
+            : image
+                ? `<img
                    src="${escapeHTML(image)}"
                    alt="${escapeHTML(
                         item.alt_text || item.title || "Project image"
                     )}"
                    loading="lazy"
                  >`
-                    : `<div class="project__ph">${category}</div>`
-                }
+                : `<div class="project__ph">${category}</div>`;
+
+        return `
+        <article
+          class="project"
+          tabindex="0"
+          role="button"
+          aria-haspopup="dialog"
+          aria-label="View project: ${title}"
+          data-project-title="${title}"
+          data-project-category="${category}"
+          data-project-description="${description}"
+        >
+          ${media}
 
           <div class="project__info">
             <h3 class="project__name">${title}</h3>
@@ -213,10 +236,48 @@ async function renderProjects(items, categories) {
           </div>
         </article>
       `;
-        })
-    );
-    grid.innerHTML = cards.join("");
+    }
+
+    async function appendProjects(start, end) {
+        const cards = await Promise.all(projects.slice(start, end).map(renderProject));
+        grid.insertAdjacentHTML("beforeend", cards.join(""));
+        grid.querySelectorAll(".project video").forEach((video) => {
+            video.muted = true;
+            video.defaultMuted = true;
+            video.controls = false;
+        });
+        const selectedFilter = filters?.querySelector('.chip[aria-pressed="true"]')?.dataset.f || "all";
+        grid.querySelectorAll(".project").forEach((card) => {
+            const category = card.querySelector(".project__cat")?.textContent.trim().toLowerCase() || "";
+            card.hidden = selectedFilter !== "all" && category !== selectedFilter;
+        });
+    }
+
+    grid.replaceChildren();
+    await appendProjects(0, visibleCount);
     setupProjectDetailsModal(grid);
+
+    if (projects.length > visibleCount) {
+        const moreButton = document.createElement("button");
+        moreButton.className = "btn btn--red projects__more";
+        moreButton.type = "button";
+        moreButton.textContent = "View More";
+        moreButton.addEventListener("click", async () => {
+            moreButton.disabled = true;
+            try {
+                const nextVisibleCount = Math.min(visibleCount + 6, projects.length);
+                await appendProjects(visibleCount, nextVisibleCount);
+                visibleCount = nextVisibleCount;
+                if (visibleCount >= projects.length) {
+                    moreButton.remove();
+                }
+            } finally {
+                if (moreButton.isConnected) moreButton.disabled = false;
+            }
+        });
+        grid.insertAdjacentElement("afterend", moreButton);
+    }
+
     if (filters && !filters.dataset.bound) {
         filters.dataset.bound = "true";
         filters.addEventListener("click", (event) => {
@@ -236,10 +297,10 @@ function setupProjectDetailsModal(grid) {
     if (grid.dataset.detailsModalBound) return;
     grid.dataset.detailsModalBound = "true";
 
-    const mobileViewport = window.matchMedia("(max-width: 768px)");
     let overlay;
     let modal;
     let modalImage;
+    let modalVideo;
     let titleHeading;
     let categoryBadge;
     let descriptionText;
@@ -249,17 +310,10 @@ function setupProjectDetailsModal(grid) {
 
     function syncCardControls() {
         grid.querySelectorAll(".project").forEach((card) => {
-            if (mobileViewport.matches) {
-                card.tabIndex = 0;
-                card.setAttribute("role", "button");
-                card.setAttribute("aria-haspopup", "dialog");
-                card.setAttribute("aria-label", `View project: ${card.dataset.projectTitle}`);
-            } else {
-                card.removeAttribute("tabindex");
-                card.removeAttribute("role");
-                card.removeAttribute("aria-haspopup");
-                card.removeAttribute("aria-label");
-            }
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+            card.setAttribute("aria-haspopup", "dialog");
+            card.setAttribute("aria-label", `View project: ${card.dataset.projectTitle}`);
         });
     }
 
@@ -282,6 +336,16 @@ function setupProjectDetailsModal(grid) {
 
         modalImage = document.createElement("img");
         modalImage.className = "project-details-modal__image";
+        modalImage.hidden = true;
+
+        modalVideo = document.createElement("video");
+        modalVideo.className = "project-details-modal__video";
+        modalVideo.controls = true;
+        modalVideo.loop = true;
+        modalVideo.autoplay = true;
+        modalVideo.playsInline = true;
+        modalVideo.preload = "metadata";
+        modalVideo.hidden = true;
 
         const details = document.createElement("div");
         details.className = "project-details-modal__content";
@@ -297,7 +361,7 @@ function setupProjectDetailsModal(grid) {
         descriptionText.className = "project-details-modal__description";
 
         details.append(titleHeading, categoryBadge, descriptionText);
-        modal.append(closeButton, modalImage, details);
+        modal.append(closeButton, modalImage, modalVideo, details);
         overlay.append(modal);
 
         closeButton.addEventListener("click", closeModal);
@@ -312,6 +376,7 @@ function setupProjectDetailsModal(grid) {
         if (!overlay || overlay.hidden) return;
 
         overlay.hidden = true;
+        modalVideo.pause();
         document.body.style.overflow = previousOverflow;
         document.removeEventListener("keydown", onModalKeydown);
 
@@ -324,13 +389,41 @@ function setupProjectDetailsModal(grid) {
 
     function openModal(card) {
         const image = card.querySelector(".project img");
-        if (!image) return;
+        const video = card.querySelector(".project video");
         if (!overlay) createModal();
 
         previousFocus = document.activeElement;
         previousOverflow = document.body.style.overflow;
-        modalImage.src = image.currentSrc || image.src;
-        modalImage.alt = image.alt;
+        modalVideo.pause();
+        if (image) {
+            modalImage.src = image.currentSrc || image.src;
+            modalImage.alt = image.alt;
+            modalImage.hidden = false;
+            modalVideo.controls = false;
+            modalVideo.muted = true;
+            modalVideo.defaultMuted = true;
+            modalVideo.setAttribute("muted", "");
+            modalVideo.removeAttribute("src");
+            modalVideo.load();
+            modalVideo.hidden = true;
+        } else if (video) {
+            modalImage.removeAttribute("src");
+            modalImage.hidden = true;
+            modalVideo.src = video.currentSrc || video.src;
+            modalVideo.setAttribute("aria-label", video.getAttribute("aria-label") || card.dataset.projectTitle);
+            modalVideo.controls = true;
+            modalVideo.muted = false;
+            modalVideo.defaultMuted = false;
+            modalVideo.removeAttribute("muted");
+            modalVideo.hidden = false;
+        } else {
+            modalImage.removeAttribute("src");
+            modalImage.hidden = true;
+            modalVideo.controls = false;
+            modalVideo.removeAttribute("src");
+            modalVideo.load();
+            modalVideo.hidden = true;
+        }
         titleHeading.textContent = card.dataset.projectTitle;
         categoryBadge.textContent = card.dataset.projectCategory;
         descriptionText.textContent = card.dataset.projectDescription;
@@ -343,19 +436,17 @@ function setupProjectDetailsModal(grid) {
 
     grid.addEventListener("click", (event) => {
         const card = event.target.closest(".project");
-        if (card && mobileViewport.matches) openModal(card);
+        if (card) openModal(card);
     });
 
     grid.addEventListener("keydown", (event) => {
         const card = event.target.closest(".project");
-        if (!card || !mobileViewport.matches || (event.key !== "Enter" && event.key !== " ")) return;
+        if (!card || (event.key !== "Enter" && event.key !== " ")) return;
 
         event.preventDefault();
         openModal(card);
     });
-
     syncCardControls();
-    mobileViewport.addEventListener("change", syncCardControls);
 }
 
 function watchProjectCategoryDeletes() {
@@ -449,6 +540,9 @@ async function renderFeatured(items) {
     }
 
     const n = featured.length;
+    const initialIndex = Math.max(0, featured.findIndex((item) =>
+        ["branding identity", "brand identity"].includes(item.n.trim().toLowerCase())
+    ));
     const mod = (a) => ((a % n) + n) % n;
 
     const off = (i, p) => {
@@ -495,8 +589,8 @@ async function renderFeatured(items) {
     const cards = [...ring.children];
     const dotEls = [...dots.children];
 
-    let idx = 0;
-    let pos = 0;
+    let idx = initialIndex;
+    let pos = initialIndex;
     let R = 760;
     let step = 24;
     let gap = 300;
@@ -660,7 +754,7 @@ async function renderFeatured(items) {
     window.addEventListener("resize", layout);
 
     layout();
-    go(0);
+    go(initialIndex);
 
     if (!reduceMotion) {
         wrap.classList.add("is-armed");

@@ -577,18 +577,19 @@ const FEATURED = [
     { n: "Brand Shoots", svc: "Photography", img: "Photography.png", pos: "75% 55%", d: "A full set of images for your brand, shot to match its look and feel.", tags: ["Brand shoots", "Lifestyle", "Product"] },
     { n: "Cinematic Edits", svc: "Videography", img: "Videography.png", pos: "15% 60%", d: "Raw footage cut into polished, cinematic pieces with colour and sound.", tags: ["Editing", "Colour", "Sound"] },
     { n: "Titles & Social Visuals", svc: "Motion Graphics", img: "MotionGraphics.png", pos: "65% 70%", d: "Animated titles and visuals made for social feeds and screens.", tags: ["Titles", "Social visuals", "Lower thirds"] },
-    { n: "Brand Identity", svc: "Branding", img: "Branding.png", pos: "30% 65%", d: "A full identity with the colours, type and rules that keep a brand consistent.", tags: ["Identity systems", "Guidelines", "Stationery"] },
+    { n: "Branding Identity", svc: "Branding", img: "Branding.png", pos: "30% 65%", d: "A full identity with the colours, type and rules that keep a brand consistent.", tags: ["Identity systems", "Guidelines", "Stationery"] },
 ];
 (function () {
     const wrap = $("#cc"), stage = $("#ccStage"), panel = $("#ccPanel"), dots = $("#ccDots");
     if (!stage) return;
     const n = FEATURED.length;
+    const initialIndex = FEATURED.findIndex((f) => f.n.toLowerCase() === "branding identity");
     const mod = (a) => ((a % n) + n) % n;
     const off = (i, p) => { let d = (i - p) % n; if (d > n / 2) d -= n; if (d < -n / 2) d += n; return d; }; // shortest way round the ring
     stage.innerHTML = '<div class="cc__ring" id="ccRing">' + FEATURED.map((f, i) => `<button class="cc__card" type="button" data-i="${i}" aria-label="Show ${f.n}"><img src="assets/work/${f.img}" alt="" draggable="false" style="object-position:${f.pos}" onerror="this.remove()"><span class="cc__name">${f.n}</span></button>`).join("") + "</div>";
     dots.innerHTML = FEATURED.map((f, i) => `<button class="cc__dot" type="button" data-i="${i}" aria-label="${f.n}"></button>`).join("");
     const ring = $("#ccRing"), cards = [...ring.children], dotEls = [...dots.children];
-    let idx = 0, pos = 0, R = 760, step = 24, gap = 300, raf = 0, last = 0, drag = null, moved = false, swap = 0;
+    let idx = initialIndex, pos = initialIndex, R = 760, step = 24, gap = 300, raf = 0, last = 0, drag = null, moved = false, swap = 0;
 
     const paint = () => {
         cards.forEach((c, i) => {
@@ -669,7 +670,7 @@ const FEATURED = [
     });
     addEventListener("resize", layout);
     layout();
-    go(0);
+    go(initialIndex);
     if (!reduceMotion) {
         wrap.classList.add("is-armed");
         new IntersectionObserver((es, obs) => { if (es[0].isIntersecting) { wrap.classList.add("is-in"); obs.disconnect(); } }, { threshold: 0.2 }).observe(wrap);
