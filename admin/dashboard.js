@@ -153,6 +153,7 @@ if (user) {
 
     let items = [];
     let mediaItems = [];
+    let projectCategories = [];
     let modalObjectUrl = null;
     let contentContext = "projects";
 
@@ -232,6 +233,17 @@ if (user) {
 
         items = data || [];
         mediaItems = items.filter((item) => item.show_in_library && (item.storage_path || item.external_url));
+    }
+
+    async function loadProjectCategories() {
+        const { data, error } = await supabase
+            .from("project_categories")
+            .select("id, name")
+            .order("name", { ascending: true });
+
+        if (error) throw error;
+        projectCategories = data || [];
+        return projectCategories;
     }
 
     function renderOverview() {
@@ -438,6 +450,14 @@ if (user) {
     async function openContentModal(item = null, kind = contentContext) {
         closeModal();
 
+        let categoryLoadError = "";
+        try {
+            await loadProjectCategories();
+        } catch (error) {
+            categoryLoadError = error.message || "Unknown error";
+            console.error("Could not load project categories:", error);
+        }
+
         const editing = Boolean(item);
         const featured = kind === "featured";
         const library = kind === "library";
@@ -454,11 +474,35 @@ if (user) {
                 </header>
                 <form id="contentForm" class="admin-form">
                     <label>${library ? "Item" : (featured ? "Featured work" : "Project")} title<input class="fi" name="title" required maxlength="180" value="${esc(item?.title || "")}" placeholder="e.g. Brand identity design"></label>
-                    <label>Category<select class="fi" name="category">
-                        ${["Graphic Design", "Branding", "Photography", "Videography", "Motion Graphics", "Web Design", "Illustration", "Other"].map((c) =>
-            `<option ${item?.category === c ? "selected" : ""}>${c}</option>`
-        ).join("")}
+                    <label>Category<select class="fi" name="category" id="projectCategory" required>
+                        <option value="">Choose a category</option>
+                        ${[...new Set([
+                ...projectCategories.map((category) => category.name),
+                ...items.map((content) => content.category).filter(Boolean),
+                item?.category,
+            ].filter(Boolean))].map((category) =>
+                `<option value="${esc(category)}" ${item?.category === category ? "selected" : ""}>${esc(category)}</option>`
+            ).join("")}
                     </select></label>
+                    <button class="bt l s" id="showAddCategory" type="button">+ Add category</button>
+                    <button class="bt d s" id="showDeleteCategory" type="button" hidden>Delete selected</button>
+                    <div id="deleteCategoryConfirm" class="category-add-fields" hidden>
+                        <p class="msg err" id="deleteCategoryWarning"></p>
+                        <div class="admin-form-actions">
+                            <button class="bt l s" id="cancelDeleteCategory" type="button">Cancel</button>
+                            <button class="bt d s" id="confirmDeleteCategory" type="button">Confirm Delete</button>
+                        </div>
+                        <p class="msg info" id="deleteCategoryMessage" role="status"></p>
+                    </div>
+                    <div id="addCategoryFields" class="admin-form category-add-fields" hidden>
+                        <label>New category<input class="fi" id="newCategoryName" maxlength="80" aria-label="New category" placeholder="e.g. Graphic Design"></label>
+                        <div class="admin-form-actions">
+                            <button class="bt l s" id="cancelAddCategory" type="button">Cancel</button>
+                            <button class="bt r s" id="saveCategory" type="button">Save category</button>
+                        </div>
+                        <p class="msg info" id="categoryMessage" role="status"></p>
+                    </div>
+                    ${categoryLoadError ? `<p class="msg err">Couldn’t load saved categories: ${esc(categoryLoadError)}</p>` : ""}
                     <label>Description<textarea class="fi" name="description" rows="4" maxlength="5000">${esc(item?.description || "")}</textarea></label>
                     <label>Media type<select class="fi" name="media_type" id="mediaType">
                         <option value="image" ${item?.media_type !== "video" ? "selected" : ""}>Image</option>
@@ -487,6 +531,162 @@ if (user) {
         document.body.append(modal);
         $("#modalClose").addEventListener("click", closeModal);
         $("#cancelContent").addEventListener("click", closeModal);
+
+        const categorySelect = modal.querySelector("#projectCategory");
+        const addCategoryFields = modal.querySelector("#addCategoryFields");
+        const categoryNameInput = modal.querySelector("#newCategoryName");
+        const categoryMessage = modal.querySelector("#categoryMessage");
+        const saveCategoryButton = modal.querySelector("#saveCategory");
+        const showDeleteCategoryButton = modal.querySelector("#showDeleteCategory");
+        const deleteCategoryConfirm = modal.querySelector("#deleteCategoryConfirm");
+        const deleteCategoryButton = modal.querySelector("#confirmDeleteCategory");
+        const deleteCategoryWarning = modal.querySelector("#deleteCategoryWarning");
+        const deleteCategoryMessage = modal.querySelector("#deleteCategoryMessage");
+
+        const syncDeleteCategoryButton = () => {
+            const selectedName = categorySelect.value;
+            const selectedIsCustom = projectCategories.some((category) => category.name === selectedName);
+            showDeleteCategoryButton.hidden = !selectedIsCustom;
+            if (!selectedIsCustom) deleteCategoryConfirm.hidden = true;
+        };
+        categorySelect.addEventListener("change", () => {
+            deleteCategoryConfirm.hidden = true;
+            deleteCategoryMessage.textContent = "";
+            syncDeleteCategoryButton();
+        });
+        syncDeleteCategoryButton();
+
+        modal.querySelector("#showAddCategory").addEventListener("click", () => {
+            addCategoryFields.hidden = false;
+            categoryNameInput.focus();
+        });
+        showDeleteCategoryButton.addEventListener("click", () => {
+            deleteCategoryWarning.textContent =
+                `Delete “${categorySelect.value}”? Projects in this category will lose their category tag.`;
+            deleteCategoryMessage.textContent = "";
+            deleteCategoryMessage.className = "msg info";
+            deleteCategoryConfirm.hidden = false;
+        });
+        modal.querySelector("#cancelDeleteCategory").addEventListener("click", () => {
+            deleteCategoryConfirm.hidden = true;
+            deleteCategoryMessage.textContent = "";
+        });
+        deleteCategoryButton.addEventListener("click", async () => {
+            const selectedCategoryName = categorySelect.value;
+            if (!projectCategories.some((category) => category.name === selectedCategoryName)) {
+                syncDeleteCategoryButton();
+                return;
+            }
+
+            deleteCategoryButton.disabled = true;
+            deleteCategoryMessage.textContent = "Deleting category...";
+            deleteCategoryMessage.className = "msg info";
+            let updatedProjectIds = [];
+            try {
+                const { data: updatedProjects, error: updateError } = await supabase
+                    .from("content_items")
+                    .update({ category: "" })
+                    .eq("category", selectedCategoryName)
+                    .eq("show_in_portfolio", true)
+                    .eq("show_in_library", false)
+                    .select("id");
+                if (updateError) throw updateError;
+                updatedProjectIds = (updatedProjects || []).map((project) => project.id);
+
+                const { data, error } = await supabase
+                    .from("project_categories")
+                    .delete()
+                    .eq("name", selectedCategoryName)
+                    .select("id")
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error("The category was not found or could not be deleted.");
+
+                projectCategories = projectCategories.filter((category) => category.name !== selectedCategoryName);
+                items = items.map((project) =>
+                    project.category === selectedCategoryName && project.show_in_portfolio && !project.show_in_library
+                        ? { ...project, category: "" }
+                        : project
+                );
+                [...categorySelect.options]
+                    .find((option) => option.value === selectedCategoryName)
+                    ?.remove();
+                categorySelect.value = "";
+                deleteCategoryConfirm.hidden = true;
+                deleteCategoryMessage.textContent = "";
+                syncDeleteCategoryButton();
+                paintPortfolio();
+            } catch (error) {
+                if (updatedProjectIds.length) {
+                    const { error: restoreError } = await supabase
+                        .from("content_items")
+                        .update({ category: selectedCategoryName })
+                        .in("id", updatedProjectIds);
+                    if (restoreError) {
+                        console.error("Could not restore project categories after deletion failed:", restoreError);
+                        error.message = `${error.message || "Category deletion failed."} Projects may need their category restored manually: ${restoreError.message}`;
+                    }
+                }
+                deleteCategoryMessage.textContent = `Couldn't delete category: ${error.message || "Unknown error"}`;
+                deleteCategoryMessage.className = "msg err";
+            } finally {
+                deleteCategoryButton.disabled = false;
+            }
+        });
+        modal.querySelector("#cancelAddCategory").addEventListener("click", () => {
+            addCategoryFields.hidden = true;
+            categoryNameInput.value = "";
+            categoryMessage.textContent = "";
+        });
+        const saveCategory = async () => {
+            const name = categoryNameInput.value.trim();
+            if (!name) {
+                categoryMessage.textContent = "Enter a category name.";
+                categoryMessage.className = "msg err";
+                categoryNameInput.focus();
+                return;
+            }
+
+            if ([...categorySelect.options].some((option) => option.value.trim().toLowerCase() === name.toLowerCase())) {
+                categoryMessage.textContent = "That category already exists.";
+                categoryMessage.className = "msg err";
+                categoryNameInput.focus();
+                return;
+            }
+
+            saveCategoryButton.disabled = true;
+            categoryMessage.textContent = "Saving category...";
+            categoryMessage.className = "msg info";
+            try {
+                const { data, error } = await supabase
+                    .from("project_categories")
+                    .insert({ name, created_by: user.id })
+                    .select("id, name")
+                    .single();
+                if (error) throw error;
+
+                projectCategories = [...projectCategories, data].sort((a, b) => a.name.localeCompare(b.name));
+                const option = new Option(data.name, data.name, false, true);
+                categorySelect.add(option);
+                categorySelect.value = data.name;
+                addCategoryFields.hidden = true;
+                categoryNameInput.value = "";
+            } catch (error) {
+                categoryMessage.textContent = error?.code === "23505"
+                    ? "That category already exists."
+                    : `Couldn't save category: ${error.message || "Unknown error"}`;
+                categoryMessage.className = "msg err";
+            } finally {
+                saveCategoryButton.disabled = false;
+            }
+        };
+        saveCategoryButton.addEventListener("click", saveCategory);
+        categoryNameInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                saveCategory();
+            }
+        });
 
         modal.addEventListener("click", (e) => {
             if (e.target === modal) closeModal();

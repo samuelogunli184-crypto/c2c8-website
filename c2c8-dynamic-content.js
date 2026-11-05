@@ -41,6 +41,16 @@ async function loadContent() {
     return data || [];
 }
 
+async function loadProjectCategories() {
+    const { data, error } = await supabase
+        .from("project_categories")
+        .select("name")
+        .order("name", { ascending: true });
+
+    if (error) throw error;
+    return (data || []).map((category) => category.name).filter(Boolean);
+}
+
 /* =========================================
    TESTIMONIALS — LOADED FROM SUPABASE
 ========================================= */
@@ -147,9 +157,24 @@ async function renderTestimonials() {
    PROJECTS
 ========================================= */
 
-async function renderProjects(items) {
+async function renderProjects(items, categories) {
     const grid = document.querySelector("#projectGrid");
     if (!grid) return;
+
+    const filters = document.querySelector("#filters");
+    const allButton = filters?.querySelector('[data-f="all"]');
+    if (filters && allButton) {
+        filters.replaceChildren(allButton);
+        categories.forEach((category) => {
+            const button = document.createElement("button");
+            button.className = "chip";
+            button.type = "button";
+            button.dataset.f = category.toLowerCase();
+            button.setAttribute("aria-pressed", "false");
+            button.textContent = category;
+            filters.append(button);
+        });
+    }
 
     const projects = items.filter((item) => item.show_in_portfolio && !item.show_in_library);
     if (!projects.length) {
@@ -184,9 +209,7 @@ async function renderProjects(items) {
       `;
         })
     );
-
     grid.innerHTML = cards.join("");
-    const filters = document.querySelector("#filters");
     if (filters && !filters.dataset.bound) {
         filters.dataset.bound = "true";
         filters.addEventListener("click", (event) => {
@@ -195,11 +218,51 @@ async function renderProjects(items) {
             filters.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip === button)));
             const filter = button.dataset.f;
             grid.querySelectorAll(".project").forEach((card) => {
-                const category = card.querySelector(".project__cat")?.textContent.toLowerCase() || "";
-                card.hidden = filter !== "all" && !category.includes(filter === "motion" ? "motion" : filter);
+                const category = card.querySelector(".project__cat")?.textContent.trim().toLowerCase() || "";
+                card.hidden = filter !== "all" && category !== filter;
             });
         });
     }
+}
+
+function watchProjectCategoryDeletes() {
+    if (!document.querySelector("#filters") || window.projectCategoryDeleteChannel) return;
+
+    window.projectCategoryDeleteChannel = supabase
+        .channel("public-project-category-deletes")
+        .on("postgres_changes", {
+            event: "DELETE",
+            schema: "public",
+            table: "project_categories",
+        }, (payload) => {
+            const categoryName = payload.old?.name;
+            if (!categoryName) return;
+
+            const filters = document.querySelector("#filters");
+            const grid = document.querySelector("#projectGrid");
+            const categoryButton = [...(filters?.querySelectorAll(".chip") || [])]
+                .find((button) => button.textContent.trim() === categoryName);
+            const wasSelected = categoryButton?.getAttribute("aria-pressed") === "true";
+            categoryButton?.remove();
+
+            grid?.querySelectorAll(".project").forEach((card) => {
+                const label = card.querySelector(".project__cat");
+                if (label?.textContent.trim() !== categoryName) return;
+                label.textContent = "Creative Work";
+                const placeholder = card.querySelector(".project__ph");
+                if (placeholder) placeholder.textContent = "Creative Work";
+            });
+
+            if (wasSelected) {
+                const allButton = filters?.querySelector('[data-f="all"]');
+                if (allButton) allButton.click();
+            }
+        })
+        .subscribe((status, error) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                console.error("C2C8: Project category updates could not be subscribed to:", error || status);
+            }
+        });
 }
 
 /* =========================================
@@ -486,13 +549,20 @@ async function renderFeatured(items) {
 
 async function refreshPublicContent() {
     try {
-        const items = await loadContent();
+        const [items, categories] = await Promise.all([
+            loadContent(),
+            loadProjectCategories().catch((error) => {
+                console.error("C2C8: Could not load project categories:", error);
+                return [];
+            }),
+        ]);
 
         await Promise.all([
-            renderProjects(items),
+            renderProjects(items, categories),
             renderFeatured(items),
             renderTestimonials(),
         ]);
+        watchProjectCategoryDeletes();
     } catch (error) {
         console.error("C2C8 public content loading failed:", error);
     }
