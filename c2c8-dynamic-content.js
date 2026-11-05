@@ -187,9 +187,15 @@ async function renderProjects(items, categories) {
             const image = await getImage(item);
             const title = escapeHTML(item.title || "Untitled project");
             const category = escapeHTML(item.category || "Creative Work");
+            const description = escapeHTML(item.description || "Project details will be added soon.");
 
             return `
-        <article class="project">
+        <article
+          class="project"
+          data-project-title="${title}"
+          data-project-category="${category}"
+          data-project-description="${description}"
+        >
           ${image
                     ? `<img
                    src="${escapeHTML(image)}"
@@ -210,6 +216,7 @@ async function renderProjects(items, categories) {
         })
     );
     grid.innerHTML = cards.join("");
+    setupProjectDetailsModal(grid);
     if (filters && !filters.dataset.bound) {
         filters.dataset.bound = "true";
         filters.addEventListener("click", (event) => {
@@ -223,6 +230,132 @@ async function renderProjects(items, categories) {
             });
         });
     }
+}
+
+function setupProjectDetailsModal(grid) {
+    if (grid.dataset.detailsModalBound) return;
+    grid.dataset.detailsModalBound = "true";
+
+    const mobileViewport = window.matchMedia("(max-width: 768px)");
+    let overlay;
+    let modal;
+    let modalImage;
+    let titleHeading;
+    let categoryBadge;
+    let descriptionText;
+    let closeButton;
+    let previousFocus;
+    let previousOverflow = "";
+
+    function syncCardControls() {
+        grid.querySelectorAll(".project").forEach((card) => {
+            if (mobileViewport.matches) {
+                card.tabIndex = 0;
+                card.setAttribute("role", "button");
+                card.setAttribute("aria-haspopup", "dialog");
+                card.setAttribute("aria-label", `View project: ${card.dataset.projectTitle}`);
+            } else {
+                card.removeAttribute("tabindex");
+                card.removeAttribute("role");
+                card.removeAttribute("aria-haspopup");
+                card.removeAttribute("aria-label");
+            }
+        });
+    }
+
+    function createModal() {
+        overlay = document.createElement("div");
+        overlay.className = "project-details-overlay";
+        overlay.hidden = true;
+
+        modal = document.createElement("section");
+        modal.className = "project-details-modal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "projectDetailsTitle");
+
+        closeButton = document.createElement("button");
+        closeButton.className = "project-details-modal__close";
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "Close project details");
+        closeButton.textContent = "×";
+
+        modalImage = document.createElement("img");
+        modalImage.className = "project-details-modal__image";
+
+        const details = document.createElement("div");
+        details.className = "project-details-modal__content";
+
+        titleHeading = document.createElement("h2");
+        titleHeading.className = "project-details-modal__title";
+        titleHeading.id = "projectDetailsTitle";
+
+        categoryBadge = document.createElement("p");
+        categoryBadge.className = "project-details-modal__category";
+
+        descriptionText = document.createElement("p");
+        descriptionText.className = "project-details-modal__description";
+
+        details.append(titleHeading, categoryBadge, descriptionText);
+        modal.append(closeButton, modalImage, details);
+        overlay.append(modal);
+
+        closeButton.addEventListener("click", closeModal);
+        overlay.addEventListener("click", (event) => {
+            if (event.target === overlay) closeModal();
+        });
+
+        document.body.append(overlay);
+    }
+
+    function closeModal() {
+        if (!overlay || overlay.hidden) return;
+
+        overlay.hidden = true;
+        document.body.style.overflow = previousOverflow;
+        document.removeEventListener("keydown", onModalKeydown);
+
+        if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    }
+
+    function onModalKeydown(event) {
+        if (event.key === "Escape") closeModal();
+    }
+
+    function openModal(card) {
+        const image = card.querySelector(".project img");
+        if (!image) return;
+        if (!overlay) createModal();
+
+        previousFocus = document.activeElement;
+        previousOverflow = document.body.style.overflow;
+        modalImage.src = image.currentSrc || image.src;
+        modalImage.alt = image.alt;
+        titleHeading.textContent = card.dataset.projectTitle;
+        categoryBadge.textContent = card.dataset.projectCategory;
+        descriptionText.textContent = card.dataset.projectDescription;
+        modal.setAttribute("aria-label", `Project details: ${card.dataset.projectTitle}`);
+        overlay.hidden = false;
+        document.body.style.overflow = "hidden";
+        document.addEventListener("keydown", onModalKeydown);
+        closeButton.focus();
+    }
+
+    grid.addEventListener("click", (event) => {
+        const card = event.target.closest(".project");
+        if (card && mobileViewport.matches) openModal(card);
+    });
+
+    grid.addEventListener("keydown", (event) => {
+        const card = event.target.closest(".project");
+        if (!card || !mobileViewport.matches || (event.key !== "Enter" && event.key !== " ")) return;
+
+        event.preventDefault();
+        openModal(card);
+    });
+
+    syncCardControls();
+    mobileViewport.addEventListener("change", syncCardControls);
 }
 
 function watchProjectCategoryDeletes() {
