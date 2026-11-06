@@ -73,6 +73,147 @@ async function loadTestimonials() {
     return data || [];
 }
 
+const testimonialCarouselControllers = new WeakMap();
+
+function setupTestimonialCarousel(cards) {
+    const stage = document.querySelector("#testiStage");
+    const view = stage?.querySelector(".testi__view");
+    const track = stage?.querySelector("#testiTrack");
+    const moreButton = stage?.querySelector("#testiMore");
+    const dots = stage?.querySelector("#testiDots");
+    if (!stage || !view || !track || !moreButton || !dots) return;
+
+    const existingController = testimonialCarouselControllers.get(stage);
+    if (existingController) {
+        existingController.update(cards);
+        return;
+    }
+
+    const mobile = window.matchMedia("(max-width: 700px)");
+    let testimonials = cards;
+    let currentIndex = 0;
+    let autoplayTimer;
+    let pointerStart;
+
+    function update() {
+        moreButton.hidden = testimonials.length <= 3 || mobile.matches;
+        if (testimonials.length <= 3) stage.classList.remove("is-expanded");
+        moreButton.setAttribute("aria-expanded", String(stage.classList.contains("is-expanded")));
+
+        track.style.transform = mobile.matches
+            ? `translateX(-${currentIndex * 100}%)`
+            : "";
+        testimonials.forEach((card, index) => {
+            if (mobile.matches) {
+                card.setAttribute("aria-roledescription", "slide");
+                card.setAttribute("aria-label", `Testimonial ${index + 1} of ${testimonials.length}`);
+                card.setAttribute("aria-hidden", String(index !== currentIndex));
+            } else {
+                card.removeAttribute("aria-roledescription");
+                card.removeAttribute("aria-label");
+                card.removeAttribute("aria-hidden");
+            }
+        });
+        dots.hidden = !mobile.matches || testimonials.length <= 1;
+        dots.querySelectorAll(".testi__dot").forEach((dot, index) => {
+            if (index === currentIndex) dot.setAttribute("aria-current", "true");
+            else dot.removeAttribute("aria-current");
+        });
+    }
+
+    function stopAutoplay() {
+        window.clearInterval(autoplayTimer);
+        autoplayTimer = undefined;
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        if (!mobile.matches || reduceMotion || testimonials.length <= 1 ||
+            document.hidden || stage.matches(":hover") || stage.contains(document.activeElement)) return;
+        autoplayTimer = window.setInterval(() => {
+            currentIndex = (currentIndex + 1) % testimonials.length;
+            update();
+        }, 3500);
+    }
+
+    function goTo(index) {
+        currentIndex = (index + testimonials.length) % testimonials.length;
+        update();
+        startAutoplay();
+    }
+
+    function handleLayoutChange() {
+        currentIndex = 0;
+        if (!mobile.matches) {
+            stage.classList.remove("is-expanded");
+            moreButton.textContent = "View More";
+        }
+        update();
+        startAutoplay();
+    }
+
+    moreButton.addEventListener("click", () => {
+        const expanded = stage.classList.toggle("is-expanded");
+        moreButton.textContent = expanded ? "Show Less" : "View More";
+        moreButton.setAttribute("aria-expanded", String(expanded));
+    });
+
+    dots.addEventListener("click", (event) => {
+        const dot = event.target.closest(".testi__dot");
+        if (dot && dots.contains(dot)) goTo(Number(dot.dataset.index));
+    });
+
+    view.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "touch" || event.pointerType === "pen") {
+            pointerStart = { x: event.clientX, y: event.clientY };
+            view.setPointerCapture(event.pointerId);
+            stopAutoplay();
+        }
+    });
+    view.addEventListener("pointerup", (event) => {
+        if (!pointerStart) return;
+        const deltaX = event.clientX - pointerStart.x;
+        const deltaY = event.clientY - pointerStart.y;
+        pointerStart = undefined;
+        if (mobile.matches && Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            goTo(currentIndex + (deltaX < 0 ? 1 : -1));
+        } else {
+            startAutoplay();
+        }
+    });
+    view.addEventListener("pointercancel", () => {
+        pointerStart = undefined;
+        startAutoplay();
+    });
+    stage.addEventListener("mouseenter", stopAutoplay);
+    stage.addEventListener("mouseleave", startAutoplay);
+    stage.addEventListener("focusin", stopAutoplay);
+    stage.addEventListener("focusout", () => {
+        window.setTimeout(startAutoplay, 0);
+    });
+    document.addEventListener("visibilitychange", startAutoplay);
+    mobile.addEventListener("change", handleLayoutChange);
+
+    const controller = {
+        update(cardsToShow) {
+            testimonials = cardsToShow;
+            currentIndex = 0;
+            dots.replaceChildren(...testimonials.map((_, index) => {
+                const dot = document.createElement("button");
+                dot.className = "testi__dot";
+                dot.type = "button";
+                dot.dataset.index = String(index);
+                dot.setAttribute("aria-label", `Show testimonial ${index + 1}`);
+                return dot;
+            }));
+            update();
+            startAutoplay();
+        }
+    };
+    testimonialCarouselControllers.set(stage, controller);
+    controller.update(cards);
+}
+
 async function renderTestimonials() {
     const track = document.querySelector("#testiTrack");
 
@@ -88,6 +229,7 @@ async function renderTestimonials() {
 
         if (!testimonials.length) {
             track.innerHTML = "";
+            setupTestimonialCarousel([]);
             return;
         }
 
@@ -148,6 +290,7 @@ async function renderTestimonials() {
         </article>
       `;
         }).join("");
+        setupTestimonialCarousel(Array.from(track.children));
     } catch (error) {
         console.error("C2C8: Failed to render testimonials:", error);
     }

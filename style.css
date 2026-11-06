@@ -1690,7 +1690,7 @@ body.modal-open {
     gap: 28px
 }
 
-/* ---------- testimonials: a row of three glass cards; the whole row changes every 5 seconds ---------- */
+/* ---------- testimonials: expandable desktop grid and mobile carousel ---------- */
 .testi {
     position: relative;
     padding: clamp(72px, 9vw, 128px) var(--pad);
@@ -1707,8 +1707,7 @@ body.modal-open {
 }
 
 .testi__stage {
-    --gap: 20px;
-    --per: 3
+    --gap: 32px;
 }
 
 .testi__view {
@@ -1718,13 +1717,55 @@ body.modal-open {
 }
 
 .testi__track {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--gap);
-    transition: transform .95s cubic-bezier(.22, .8, .2, 1)
+}
+
+.testi__stage:not(.is-expanded) .tcard:nth-child(n + 4) {
+    display: none
+}
+
+.testi__more {
+    display: block;
+    margin: 20px auto 0
+}
+
+.testi__more[hidden],
+.testi__dots[hidden] {
+    display: none
+}
+
+.testi__dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px
+}
+
+.testi__dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .35);
+    cursor: pointer;
+    transition: background-color .2s, transform .2s
+}
+
+.testi__dot[aria-current="true"] {
+    background: var(--red);
+    transform: scale(1.25)
+}
+
+.testi__dot:focus-visible {
+    outline: 2px solid var(--yel);
+    outline-offset: 4px
 }
 
 .tcard {
-    flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
     min-height: 280px;
     display: flex;
     flex-direction: column;
@@ -1792,15 +1833,29 @@ body.modal-open {
     color: var(--ink)
 }
 
-@media (max-width: 1050px) {
-    .testi__stage {
-        --per: 2
-    }
-}
-
 @media (max-width: 700px) {
-    .testi__stage {
-        --per: 1
+    .testi__view {
+        touch-action: pan-y
+    }
+
+    .testi__track {
+        display: flex;
+        gap: 0;
+        transition: transform .55s cubic-bezier(.22, .8, .2, 1);
+        will-change: transform
+    }
+
+    .testi__stage:not(.is-expanded) .testi__track .tcard:nth-child(n + 4) {
+        display: flex
+    }
+
+    .testi__track .tcard {
+        flex: 0 0 100%;
+        min-width: 0
+    }
+
+    .testi__more {
+        display: none
     }
 }
 

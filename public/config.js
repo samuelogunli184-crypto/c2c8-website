@@ -2,9 +2,19 @@
 const CONTACT = {
     email: "aloayekelobo02@gmail.com",
     whatsapp: "+234 810 705 1188",
-    whatsappUrl: "https://wa.me/2348107051188",
     phone: "+234 815 221 4846"
 };
+const whatsappMessage = [
+    "Hello,",
+    "",
+    "I visited your website and I am interested in booking a project with Chosen2Cre8te.",
+    "",
+    "Name:",
+    "Project Type:",
+    "Project Details:",
+    "Preferred Timeline:"
+].join("\n");
+CONTACT.whatsappUrl = `https://wa.me/${CONTACT.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappMessage)}`;
 const SOCIALS = {
     whatsapp: CONTACT.whatsappUrl,
     youtube: "https://youtube.com/@aloayekelobo?si=ldl4GkSGyPZMQmZn",
